@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Failure Prediction Calculator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #080c14;
+            --bg-surface: rgba(19, 30, 49, 0.6);
+            --bg-surface-hover: rgba(27, 42, 69, 0.8);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(0, 242, 254, 0.3);
+            
+            --primary-cyan: #00f2fe;
+            --primary-purple: #9d4edd;
+            --gradient-accent: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --gradient-purple: linear-gradient(135deg, #9d4edd 0%, #7209b7 100%);
+            
+            --color-safe: #10b981;
+            --color-safe-glow: rgba(16, 185, 129, 0.2);
+            --color-distressed: #f43f5e;
+            --color-distressed-glow: rgba(244, 63, 94, 0.2);
+            
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(at 10% 10%, rgba(157, 78, 221, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(0, 242, 254, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(13, 20, 35, 1) 0px, transparent 80%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Logo Bar Styles */
+        .logo-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-img {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.12));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .logo-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.02em;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .logo-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .logo-bar {
+                flex-direction: column;
+                gap: 1.25rem;
+                padding: 1.25rem 1.5rem;
+                align-items: center;
+            }
+            .logo-item {
+                width: 100%;
+                justify-content: center;
+            }
+            .logo-text {
+                text-align: center;
+            }
+            .logo-divider {
+                width: 50%;
+                height: 1px;
+            }
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #00f2fe, #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.03em;
+            text-shadow: 0 0 40px rgba(0, 242, 254, 0.25);
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 350;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Toggle Tabs */
+        .toggle-container {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            gap: 0.25rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-btn.active {
+            background: var(--gradient-accent);
+            color: #040810;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .demo-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 0.6rem 1.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .demo-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+
+        #companySelect:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            color: #ffffff;
+        }
+
+        #companySelect option {
+            background-color: #0b0f19;
+            color: var(--text-main);
+        }
+
+        #companySelect.has-value {
+            border-color: var(--primary-cyan);
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(79, 172, 254, 0.15) 100%);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+            color: #ffffff;
+            font-weight: 600;
+            border-width: 1.5px;
+        }
+
+        /* Main Workspace Layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphic Panel Base */
+        .panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        .panel:hover {
+            border-color: rgba(0, 242, 254, 0.15);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(0, 242, 254, 0.02);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .panel-title svg {
+            color: var(--primary-cyan);
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        /* Form and Inputs Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem 1.25rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-control {
+            width: 100%;
+            background: rgba(10, 15, 28, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.8rem 1rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-control:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        /* For Disabled Ratios under Financial Statement mode */
+        .input-control.computed {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.04);
+            color: var(--primary-purple);
+            cursor: not-allowed;
+        }
+
+        /* Result Cards Styles */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background: rgba(10, 15, 28, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--text-muted);
+            transition: background 0.3s ease;
+        }
+
+        .result-card.status-safe::before {
+            background: var(--color-safe);
+            box-shadow: 0 0 15px var(--color-safe);
+        }
+
+        .result-card.status-distressed::before {
+            background: var(--color-distressed);
+            box-shadow: 0 0 15px var(--color-distressed);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .badge-safe {
+            background: var(--color-safe-glow);
+            color: var(--color-safe);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+        }
+
+        .badge-distressed {
+            background: var(--color-distressed-glow);
+            color: var(--color-distressed);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.1);
+        }
+
+        .badge-gray {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-display {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin: 0.25rem 0;
+        }
+
+        .score-val {
+            font-family: 'Fira Code', monospace;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Progress Bar styles */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+        }
+
+        .progress-bar-fill.safe {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .progress-bar-fill.distressed {
+            background: linear-gradient(90deg, #ef4444, #f43f5e);
+        }
+
+        .progress-markers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Computed Ratios Sub-panel for Statement Mode */
+        .computed-ratios-panel {
+            background: rgba(10, 15, 28, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .computed-ratios-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-purple);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ratio-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.4rem;
+        }
+
+        .ratio-name {
+            color: var(--text-secondary);
+        }
+
+        .ratio-val {
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Formulas Accordion Section */
+        .accordion {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-header {
+            padding: 1.25rem 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .accordion-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .accordion-content {
+            padding: 0 2rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .accordion-content.open {
+            padding: 1.5rem 2rem;
+            max-height: 600px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .accordion-content p {
+            margin-bottom: 1rem;
+        }
+
+        .formula-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: 'Fira Code', monospace;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--primary-cyan);
+            margin: 0.5rem 0 1rem 0;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* Historical Cases section */
+        .historical-section {
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .historical-grid {
+            display: grid;
+            grid-template-columns: 1fr 2.2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .historical-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .accuracy-box {
+            background: rgba(10, 15, 28, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .accuracy-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .accuracy-stat:last-of-type {
+            border-bottom: none;
+        }
+
+        .accuracy-num {
+            font-size: 1.75rem;
+            font-weight: 800;
+            font-family: 'Fira Code', monospace;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .accuracy-num.purple {
+            background: var(--gradient-purple);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cases-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .cases-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .case-card {
+            background: rgba(10, 15, 28, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .case-card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-4px);
+            background: rgba(27, 42, 69, 0.4);
+        }
+
+        .case-card.active {
+            border-color: var(--primary-cyan);
+            background: rgba(0, 242, 254, 0.08);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .case-ticker {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .case-status {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-weight: 600;
+        }
+
+        .case-status.failed {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--color-distressed);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+        }
+
+        .case-status.safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-safe);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .case-status.warn {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .case-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .case-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .case-card:hover .case-btn {
+            background: var(--gradient-accent);
+            color: #040810;
+            border-color: transparent;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" style="margin-top: 1rem;">
+    <!-- Logo Bar -->
+    <div class="logo-bar">
+        <div class="logo-item">
+            <img src="ubu_logo.png" alt="UBU Logo" class="logo-img">
+            <div class="logo-text">
+                <span class="logo-title">คณะบริหารศาสตร์</span>
+                <span class="logo-subtitle">มหาวิทยาลัยอุบลราชธานี</span>
+            </div>
+        </div>
+        <div class="logo-divider"></div>
+        <div class="logo-item">
+            <img src="set_logo.png" alt="SET Logo" class="logo-img">
+            <div class="logo-text">
+                <span class="logo-title">SET</span>
+                <span class="logo-subtitle">ตลาดหลักทรัพย์แห่งประเทศไทย</span>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <h1>Predicting Financial Failure</h1>
+        <p>วิเคราะห์ความเสี่ยงล้มละลายและสุขภาพทางการเงินขององค์กรด้วยหลักการ Emerging Market Z-Score และ Logistic Regression ในรูปแบบเรียลไทม์</p>
+        
+        <div class="header-actions">
+            <div class="toggle-container">
+                <button id="tabRatioBtn" class="toggle-btn active" onclick="switchTab('ratio')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6H4V6z"/></svg>
+                    1. Financial Ratios
+                </button>
+                <button id="tabStatementBtn" class="toggle-btn" onclick="switchTab('statement')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+                    2. Financial Statements
+                </button>
+            </div>
+            
+            <div style="position: relative; display: inline-flex; align-items: center;">
+                <select id="companySelect" class="demo-btn" style="padding-right: 2.5rem; appearance: none; -webkit-appearance: none; cursor: pointer;" onchange="loadCompanyData()">
+                    <option value="" disabled selected>-- เลือกบริษัทตัวอย่าง (SET) --</option>
+                </select>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; right: 1.2rem; pointer-events: none; color: var(--text-secondary);"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- Input Panel -->
+        <section class="panel">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span id="panelTitleText">ป้อนข้อมูล: Financial Ratios</span>
+            </div>
+
+            <!-- Tab 1: Financial Ratios Form -->
+            <form id="ratioForm" class="form-grid">
+                <div class="input-group">
+                    <label for="ratio_x1">Working capital / Total asset (X1)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x1" class="input-control" step="any" placeholder="-1.6280" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ratio_x2">Retained earning / Total asset (X2)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x2" class="input-control" step="any" placeholder="-1.5424" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ratio_x3">EBIT / Total asset (X3)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x3" class="input-control" step="any" placeholder="-0.9210" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ratio_x4">Book value of equity / Total liability (X4)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x4" class="input-control" step="any" placeholder="-0.5182" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ratio_x5">Operating cashflow / Total liability (X5)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x5" class="input-control" step="any" placeholder="-0.0476" oninput="calculate()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ratio_x6">Total liability / Total asset (X6)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="ratio_x6" class="input-control" step="any" placeholder="2.0755" oninput="calculate()">
+                    </div>
+                </div>
+            </form>
+
+            <!-- Tab 2: Financial Statements Form -->
+            <form id="statementForm" class="form-grid" style="display: none;">
+                <div class="input-group">
+                    <label for="stmt_ta">Total Asset (สินทรัพย์รวม)</label>
+                    <input type="number" id="stmt_ta" class="input-control" step="any" placeholder="2046.69" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_tl">Total Liability (หนี้สินรวม)</label>
+                    <input type="number" id="stmt_tl" class="input-control" step="any" placeholder="4247.93" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_ebit">EBIT (กำไรก่อนดอกเบี้ยและภาษี)</label>
+                    <input type="number" id="stmt_ebit" class="input-control" step="any" placeholder="-1885.06" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_ocf">Operating Cashflow (กระแสเงินสดดำเนินงาน)</label>
+                    <input type="number" id="stmt_ocf" class="input-control" step="any" placeholder="-202.12" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_eq">Book Value of Equity (ส่วนผู้ถือหุ้น)</label>
+                    <input type="number" id="stmt_eq" class="input-control" step="any" placeholder="-2201.24" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_ca">Current Asset (สินทรัพย์หมุนเวียน)</label>
+                    <input type="number" id="stmt_ca" class="input-control" step="any" placeholder="912.70" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_cl">Current Liability (หนี้สินหมุนเวียน)</label>
+                    <input type="number" id="stmt_cl" class="input-control" step="any" placeholder="4244.81" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label for="stmt_re">Retained Earning (กำไรสะสม)</label>
+                    <input type="number" id="stmt_re" class="input-control" step="any" placeholder="-3156.87" oninput="calculate()">
+                </div>
+            </form>
+
+            <!-- Real-time Computed Ratios display (only active in Statement Mode) -->
+            <div id="computedRatiosPanel" class="computed-ratios-panel" style="display: none;">
+                <div class="computed-ratios-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    อัตราส่วนที่คำนวณได้จริง (Computed Ratios)
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">Working Capital / Total Asset (X1)</span>
+                    <span id="comp_x1" class="ratio-val">-</span>
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">Retained Earning / Total Asset (X2)</span>
+                    <span id="comp_x2" class="ratio-val">-</span>
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">EBIT / Total Asset (X3)</span>
+                    <span id="comp_x3" class="ratio-val">-</span>
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">Book Value of Equity / Total Liability (X4)</span>
+                    <span id="comp_x4" class="ratio-val">-</span>
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">Operating Cashflow / Total Liability (X5)</span>
+                    <span id="comp_x5" class="ratio-val">-</span>
+                </div>
+                <div class="ratio-item">
+                    <span class="ratio-name">Total Liability / Total Asset (X6)</span>
+                    <span id="comp_x6" class="ratio-val">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Panel -->
+        <section class="panel">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                ประเมินผลลัพธ์ (Prediction Results)
+            </div>
+
+            <div class="results-container">
+                <!-- Altman EM Score Card -->
+                <div id="altmanCard" class="result-card">
+                    <div class="card-header">
+                        <span class="card-title">Altman EM Score (Emerging Market Z")</span>
+                        <span id="altmanBadge" class="badge badge-gray">-</span>
+                    </div>
+                    <div class="score-display">
+                        <span id="altmanScore" class="score-val">-</span>
+                        <span class="score-label">คะแนน Z</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <div class="progress-bar-container">
+                            <div id="altmanBar" class="progress-bar-fill"></div>
+                        </div>
+                        <div class="progress-markers">
+                            <span>วิกฤต (&lt; 1.85)</span>
+                            <span>จุดตัด (1.85)</span>
+                            <span>ปลอดภัย (&ge; 1.85)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logistic Model Card -->
+                <div id="logisticCard" class="result-card">
+                    <div class="card-header">
+                        <span class="card-title">New Logistic Model</span>
+                        <span id="logisticBadge" class="badge badge-gray">-</span>
+                    </div>
+                    <div class="score-display">
+                        <span id="logisticProb" class="score-val">-</span>
+                        <span class="score-label">โอกาสรอดพ้นความล้มเหลว</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <div class="progress-bar-container">
+                            <div id="logisticBar" class="progress-bar-fill"></div>
+                        </div>
+                        <div class="progress-markers">
+                            <span>ล้มเหลว (&lt; 50%)</span>
+                            <span>จุดตัด (50%)</span>
+                            <span>ปลอดภัย (&ge; 50%)</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
+                        <span>ค่า Z-score ของโมเดล:</span>
+                        <span id="logisticZ" style="font-family: 'Fira Code', monospace; font-weight: 600;">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- กรณีศึกษาข้อมูลย้อนหลัง (Historical Case Studies) -->
+    <div class="historical-section">
+        <div class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--primary-cyan); width: 1.5rem; height: 1.5rem;"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>ตัวอย่างกรณีศึกษาและประสิทธิภาพของโมเดลจากข้อมูลในอดีต (Historical Performance & Case Studies)</span>
+        </div>
+
+        <div class="historical-grid">
+            <!-- Accuracy Column -->
+            <div class="accuracy-box">
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.25rem;">ความแม่นยำในอดีต (25 บริษัท)</div>
+                <div class="accuracy-stat">
+                    <span>Altman EM Score</span>
+                    <span class="accuracy-num">92.00%</span>
+                </div>
+                <div class="accuracy-stat">
+                    <span>New Logistic Model</span>
+                    <span class="accuracy-num purple">84.00%</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.5rem;">
+                    *คำนวณจากกลุ่มบริษัทจดทะเบียนไทย 25 บริษัทในแผ่นงาน rawdata (ล้มเหลว/SP 8 บริษัท และปกติ 17 บริษัท)
+                </p>
+            </div>
+
+            <!-- Case Studies Column -->
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-main);">คลิกเพื่อโหลดกรณีศึกษาตัวอย่าง:</div>
+                <div class="cases-container">
+                    <!-- Case 1: WFC -->
+                    <div class="case-card" data-ticker="WFC" onclick="selectCaseStudy('WFC')">
+                        <div class="case-header">
+                            <span class="case-ticker">WFC</span>
+                            <span class="case-status failed">ล้มเหลว (SP)</span>
+                        </div>
+                        <div class="case-body">
+                            โมเดลทำนายตรงตามสถานะจริง <strong>(ถูกต้อง)</strong> เนื่องจากมีทุนหมุนเวียนสุทธิและกำไรสะสมติดลบอย่างหนัก ส่งผลให้ค่าคำนวณติดลบสูงมาก
+                        </div>
+                        <div class="case-btn">โหลดข้อมูล WFC</div>
+                    </div>
+
+                    <!-- Case 2: EPCO -->
+                    <div class="case-card" data-ticker="EPCO" onclick="selectCaseStudy('EPCO')">
+                        <div class="case-header">
+                            <span class="case-ticker">EPCO</span>
+                            <span class="case-status safe">ปกติ (ปลอดภัย)</span>
+                        </div>
+                        <div class="case-body">
+                            โมเดลทำนายปลอดภัย <strong>(ถูกต้อง)</strong> โครงสร้างทางการเงินแข็งแกร่ง หนี้สินต่ำ และเงินทุนหมุนเวียนเป็นบวกสูง
+                        </div>
+                        <div class="case-btn">โหลดข้อมูล EPCO</div>
+                    </div>
+
+                    <!-- Case 3: GRAMMY -->
+                    <div class="case-card" data-ticker="GRAMMY" onclick="selectCaseStudy('GRAMMY')">
+                        <div class="case-header">
+                            <span class="case-ticker">GRAMMY</span>
+                            <span class="case-status warn">ปกติ (ทายผิด)</span>
+                        </div>
+                        <div class="case-body">
+                            โมเดลระบุวิกฤต <strong>(เตือนภัยล่วงหน้า)</strong> แม้สถานะทางกฎหมายจะปกติ แต่มีผลขาดทุนสะสมและ EBIT ติดลบสะสม
+                        </div>
+                        <div class="case-btn">โหลดข้อมูล GRAMMY</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explanation Accordion -->
+    <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion()">
+            <span>สูตรคำนวณและเกณฑ์ในการแปลผล (Model Formulas & Details)</span>
+            <svg id="accordionArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.3s ease;"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div id="accordionContent" class="accordion-content">
+            <p><strong>1. Altman EM Score (Emerging Market Z-Score)</strong></p>
+            <p>คิดค้นขึ้นเพื่อประเมินความมั่นคงทางการเงินและโอกาสล้มละลายขององค์กรในกลุ่มประเทศกำลังพัฒนา (Emerging Markets)</p>
+            <div class="formula-box">Z = 3.25 + 6.56(X1) + 3.26(X2) + 6.72(X3) + 1.05(X4)</div>
+            <p><strong>2. New Logistic Model</strong></p>
+            <p>ใช้ทฤษฎีความน่าจะเป็น (Logistic Regression) ในการหาโอกาสรอดพ้นจากปัญหาทางการเงิน โดยคำนวณหาค่า Z-score ก่อน จากนั้นจึงนำไปคำนวณหาความน่าจะเป็น:</p>
+            <div class="formula-box">Z_log = 0.905 + 1.254(X1) + 0.649(X2) + 9.548(X3) + 0.008(X4) + 2.232(X5) - 1.752(X6)</div>
+            <div class="formula-box">Probability of Non-failure = 1 / (1 + e^-Z_log)</div>
+            <p><strong>คำอธิบายตัวแปรอัตราส่วน:</strong></p>
+            <ul style="list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem;">
+                <li>X1 = Working Capital / Total Asset (ทุนหมุนเวียนสุทธิ / สินทรัพย์รวม)</li>
+                <li>X2 = Retained Earnings / Total Asset (กำไรสะสม / สินทรัพย์รวม)</li>
+                <li>X3 = EBIT / Total Asset (กำไรก่อนดอกเบี้ยและภาษี / สินทรัพย์รวม)</li>
+                <li>X4 = Book Value of Equity / Total Liability (ส่วนของผู้ถือหุ้น / หนี้สินรวม)</li>
+                <li>X5 = Operating Cashflow / Total Liability (กระแสเงินสดจากการดำเนินงาน / หนี้สินรวม)</li>
+                <li>X6 = Total Liability / Total Asset (หนี้สินรวม / สินทรัพย์รวม)</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <div style="margin-bottom: 0.5rem; font-style: italic; font-size: 0.75rem;">
+            *หมายเหตุ: เป็นการใช้การพยากรณ์ความล้มเหลวทางการเงิน โดยใช้ข้อมูลที่เปิดเผยในอดีตเพื่อวัตถุประสงค์ในการศึกษาและวิเคราะห์ความเสี่ยงทางการเงิน
+        </div>
+        ผู้พัฒนาแบบจำลอง: ธีนทัต โกศัลวิตร และ เคียงขวัญ อักษรวงศ์ วิชดาลิวนานนท์ชัย<br>
+        Developed by Antigravity | UBU Faculty of Business Administration & SET Financial Failure Prediction
+    </footer>
+</div>
+
+<script>
+    let activeTab = 'ratio';
+
+    // Database of all 25 companies from rawdata sheet
+    const companiesData = [
+        {
+            "ticker": "WFC",
+            "actualFailed": 0,
+            "statements": { "eq": -2201.24, "ebit": -1885.06, "ocf": -202.12, "re": -3156.87, "cl": 4244.81, "ta": 2046.69, "tl": 4247.93, "ca": 912.70 },
+            "ratios": { "x1": -1.6280, "x2": -1.5424, "x3": -0.9210, "x4": -0.5182, "x5": -0.0476, "x6": 2.0755 }
+        },
+        {
+            "ticker": "GLAND",
+            "actualFailed": 0,
+            "statements": { "eq": -84.34, "ebit": -36.45, "ocf": -17.78, "re": -1202.64, "cl": 800.92, "ta": 802.22, "tl": 886.56, "ca": 605.10 },
+            "ratios": { "x1": -0.2441, "x2": -1.4991, "x3": -0.0454, "x4": -0.0951, "x5": -0.0201, "x6": 1.1051 }
+        },
+        {
+            "ticker": "PF",
+            "actualFailed": 0,
+            "statements": { "eq": -8318.64, "ebit": -1813.75, "ocf": -155.93, "re": -12307.19, "cl": 13571.08, "ta": 7277.75, "tl": 15596.39, "ca": 4244.24 },
+            "ratios": { "x1": -1.2816, "x2": -1.6911, "x3": -0.2492, "x4": -0.5334, "x5": -0.0100, "x6": 2.1430 }
+        },
+        {
+            "ticker": "SKR",
+            "actualFailed": 0,
+            "statements": { "eq": -272.25, "ebit": -19.86, "ocf": 110.35, "re": -1570.78, "cl": 507.58, "ta": 595.51, "tl": 867.76, "ca": 77.73 },
+            "ratios": { "x1": -0.7218, "x2": -2.6377, "x3": -0.0333, "x4": -0.3137, "x5": 0.1272, "x6": 1.4572 }
+        },
+        {
+            "ticker": "NFC",
+            "actualFailed": 0,
+            "statements": { "eq": -1329.15, "ebit": -172.59, "ocf": 160.73, "re": -12886.55, "cl": 7146.44, "ta": 12825.28, "tl": 14154.43, "ca": 1406.22 },
+            "ratios": { "x1": -0.4476, "x2": -1.0048, "x3": -0.0135, "x4": -0.0939, "x5": 0.0114, "x6": 1.1036 }
+        },
+        {
+            "ticker": "ASIA",
+            "actualFailed": 0,
+            "statements": { "eq": -1148.04, "ebit": 17.12, "ocf": 31.47, "re": -2852.78, "cl": 609.68, "ta": 4149.22, "tl": 5297.26, "ca": 58.16 },
+            "ratios": { "x1": -0.1329, "x2": -0.6875, "x3": 0.0041, "x4": -0.2167, "x5": 0.0059, "x6": 1.2767 }
+        },
+        {
+            "ticker": "TPIPL",
+            "actualFailed": 0,
+            "statements": { "eq": 12600.10, "ebit": 211.40, "ocf": 1248.01, "re": -17653.10, "cl": 48975.49, "ta": 65650.10, "tl": 53050.00, "ca": 6912.61 },
+            "ratios": { "x1": -0.6407, "x2": -0.2689, "x3": 0.0032, "x4": 0.2375, "x5": 0.0235, "x6": 0.8081 }
+        },
+        {
+            "ticker": "IRPC",
+            "actualFailed": 0,
+            "statements": { "eq": 964.35, "ebit": 769.93, "ocf": 1271.81, "re": -87421.97, "cl": 17991.28, "ta": 132315.82, "tl": 131351.47, "ca": 26724.43 },
+            "ratios": { "x1": 0.0660, "x2": -0.6607, "x3": 0.0058, "x4": 0.0073, "x5": 0.0097, "x6": 0.9927 }
+        },
+        {
+            "ticker": "EPCO",
+            "actualFailed": 1,
+            "statements": { "eq": 588.45, "ebit": 112.87, "ocf": 118.61, "re": 147.03, "cl": 148.17, "ta": 782.83, "tl": 194.38, "ca": 414.59 },
+            "ratios": { "x1": 0.3403, "x2": 0.1878, "x3": 0.1442, "x4": 3.0273, "x5": 0.6102, "x6": 0.2483 }
+        },
+        {
+            "ticker": "GUNKUL",
+            "actualFailed": 1,
+            "statements": { "eq": 1183.60, "ebit": 311.16, "ocf": 131.82, "re": 264.86, "cl": 3440.00, "ta": 5539.78, "tl": 4356.18, "ca": 1716.51 },
+            "ratios": { "x1": -0.3111, "x2": 0.0478, "x3": 0.0562, "x4": 0.2717, "x5": 0.0303, "x6": 0.7863 }
+        },
+        {
+            "ticker": "SOLAR",
+            "actualFailed": 1,
+            "statements": { "eq": 978.42, "ebit": -28.67, "ocf": -111.16, "re": 505.62, "cl": 858.59, "ta": 1857.55, "tl": 879.13, "ca": 1416.77 },
+            "ratios": { "x1": 0.3005, "x2": 0.2722, "x3": -0.0154, "x4": 1.1129, "x5": -0.1264, "x6": 0.4733 }
+        },
+        {
+            "ticker": "WIIK",
+            "actualFailed": 1,
+            "statements": { "eq": 443.79, "ebit": -4.96, "ocf": -32.58, "re": 14.14, "cl": 543.25, "ta": 1096.23, "tl": 652.44, "ca": 603.55 },
+            "ratios": { "x1": 0.0550, "x2": 0.0129, "x3": -0.0045, "x4": 0.6802, "x5": -0.0499, "x6": 0.5952 }
+        },
+        {
+            "ticker": "TYCN",
+            "actualFailed": 1,
+            "statements": { "eq": 6341.94, "ebit": -31.83, "ocf": -104.55, "re": 311.15, "cl": 3340.73, "ta": 10498.40, "tl": 4156.46, "ca": 4501.78 },
+            "ratios": { "x1": 0.1106, "x2": 0.0296, "x3": -0.0030, "x4": 1.5258, "x5": -0.0252, "x6": 0.3959 }
+        },
+        {
+            "ticker": "AKR",
+            "actualFailed": 1,
+            "statements": { "eq": 279.34, "ebit": 72.21, "ocf": 142.37, "re": -807.36, "cl": 1961.80, "ta": 2255.39, "tl": 1976.05, "ca": 1029.10 },
+            "ratios": { "x1": -0.4135, "x2": -0.3580, "x3": 0.0320, "x4": 0.1414, "x5": 0.0720, "x6": 0.8761 }
+        },
+        {
+            "ticker": "SCG",
+            "actualFailed": 1,
+            "statements": { "eq": 2343.46, "ebit": 96.03, "ocf": 798.46, "re": 1052.32, "cl": 914.49, "ta": 6190.10, "tl": 3846.64, "ca": 813.05 },
+            "ratios": { "x1": -0.0164, "x2": 0.1700, "x3": 0.0155, "x4": 0.6092, "x5": 0.2076, "x6": 0.6214 }
+        },
+        {
+            "ticker": "UPF",
+            "actualFailed": 1,
+            "statements": { "eq": 370.05, "ebit": 51.14, "ocf": 118.26, "re": 264.42, "cl": 79.06, "ta": 495.57, "tl": 125.52, "ca": 375.61 },
+            "ratios": { "x1": 0.5984, "x2": 0.5336, "x3": 0.1032, "x4": 2.9481, "x5": 0.9422, "x6": 0.2533 }
+        },
+        {
+            "ticker": "AMC",
+            "actualFailed": 1,
+            "statements": { "eq": 1709.51, "ebit": 94.51, "ocf": 1024.12, "re": 849.48, "cl": 1844.47, "ta": 3559.01, "tl": 1849.50, "ca": 2316.67 },
+            "ratios": { "x1": 0.1327, "x2": 0.2387, "x3": 0.0266, "x4": 0.9243, "x5": 0.5537, "x6": 0.5197 }
+        },
+        {
+            "ticker": "HANA",
+            "actualFailed": 1,
+            "statements": { "eq": 16594.08, "ebit": 2407.84, "ocf": 3236.24, "re": 7789.01, "cl": 21733.39, "ta": 20157.14, "tl": 3563.06, "ca": 8259.64 },
+            "ratios": { "x1": -0.6684, "x2": 0.3864, "x3": 0.1195, "x4": 4.6573, "x5": 0.9083, "x6": 0.1768 }
+        },
+        {
+            "ticker": "PATO",
+            "actualFailed": 1,
+            "statements": { "eq": 334.58, "ebit": 6.73, "ocf": 48.47, "re": 59.58, "cl": 72.73, "ta": 407.75, "tl": 73.17, "ca": 289.28 },
+            "ratios": { "x1": 0.5311, "x2": 0.1461, "x3": 0.0165, "x4": 4.5726, "x5": 0.6624, "x6": 0.1794 }
+        },
+        {
+            "ticker": "TAE",
+            "actualFailed": 1,
+            "statements": { "eq": 1609.17, "ebit": 38.33, "ocf": 69.61, "re": 419.82, "cl": 1292.76, "ta": 3385.00, "tl": 1775.83, "ca": 996.62 },
+            "ratios": { "x1": -0.0875, "x2": 0.1240, "x3": 0.0113, "x4": 0.9062, "x5": 0.0392, "x6": 0.5246 }
+        },
+        {
+            "ticker": "NEX",
+            "actualFailed": 1,
+            "statements": { "eq": 504.67, "ebit": -24.46, "ocf": 9.63, "re": 202.55, "cl": 259.14, "ta": 763.81, "tl": 259.14, "ca": 185.54 },
+            "ratios": { "x1": -0.0747, "x2": 0.2652, "x3": -0.0320, "x4": 1.9475, "x5": 0.0372, "x6": 0.3393 }
+        },
+        {
+            "ticker": "TRC",
+            "actualFailed": 1,
+            "statements": { "eq": 1377.71, "ebit": 49.45, "ocf": 593.05, "re": 649.77, "cl": 1203.36, "ta": 2630.61, "tl": 1252.90, "ca": 2063.91 },
+            "ratios": { "x1": 0.3271, "x2": 0.2470, "x3": 0.0188, "x4": 1.0996, "x5": 0.4733, "x6": 0.4763 }
+        },
+        {
+            "ticker": "TSTH",
+            "actualFailed": 1,
+            "statements": { "eq": 8764.07, "ebit": 55.53, "ocf": 1228.28, "re": -2783.18, "cl": 5719.03, "ta": 14077.01, "tl": 5312.94, "ca": 6693.71 },
+            "ratios": { "x1": 0.0692, "x2": -0.1977, "x3": 0.0039, "x4": 1.6496, "x5": 0.2312, "x6": 0.3774 }
+        },
+        {
+            "ticker": "PRECHA",
+            "actualFailed": 1,
+            "statements": { "eq": 568.64, "ebit": 0.45, "ocf": 77.08, "re": 143.30, "cl": 35.38, "ta": 660.91, "tl": 92.27, "ca": 445.87 },
+            "ratios": { "x1": 0.6211, "x2": 0.2168, "x3": 0.0007, "x4": 6.1628, "x5": 0.8354, "x6": 0.1396 }
+        },
+        {
+            "ticker": "GRAMMY",
+            "actualFailed": 1,
+            "statements": { "eq": 2033.68, "ebit": -930.95, "ocf": 371.15, "re": -3906.86, "cl": 2915.35, "ta": 7589.62, "tl": 5555.94, "ca": 1608.70 },
+            "ratios": { "x1": -0.1722, "x2": -0.5148, "x3": -0.1227, "x4": 0.3660, "x5": 0.0668, "x6": 0.7320 }
+        }
+    ];
+
+    function switchTab(tab) {
+        activeTab = tab;
+        
+        const tabRatioBtn = document.getElementById('tabRatioBtn');
+        const tabStatementBtn = document.getElementById('tabStatementBtn');
+        const ratioForm = document.getElementById('ratioForm');
+        const statementForm = document.getElementById('statementForm');
+        const computedRatiosPanel = document.getElementById('computedRatiosPanel');
+        const panelTitleText = document.getElementById('panelTitleText');
+        
+        if (tab === 'ratio') {
+            tabRatioBtn.classList.add('active');
+            tabStatementBtn.classList.remove('active');
+            ratioForm.style.display = 'grid';
+            statementForm.style.display = 'none';
+            computedRatiosPanel.style.display = 'none';
+            panelTitleText.innerText = 'ป้อนข้อมูล: Financial Ratios';
+        } else {
+            tabStatementBtn.classList.add('active');
+            tabRatioBtn.classList.remove('active');
+            ratioForm.style.display = 'none';
+            statementForm.style.display = 'grid';
+            computedRatiosPanel.style.display = 'flex';
+            panelTitleText.innerText = 'ป้อนข้อมูล: Financial Statements';
+        }
+        
+        calculate();
+    }
+
+    function toggleAccordion() {
+        const content = document.getElementById('accordionContent');
+        const arrow = document.getElementById('accordionArrow');
+        if (content.classList.contains('open')) {
+            content.classList.remove('open');
+            arrow.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('open');
+            arrow.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    function populateCompanyDropdown() {
+        const select = document.getElementById('companySelect');
+        companiesData.forEach(comp => {
+            const opt = document.createElement('option');
+            opt.value = comp.ticker;
+            const statusText = comp.actualFailed === 0 ? "ล้มเหลว/SP" : "ปกติ";
+            opt.innerText = `${comp.ticker} (${statusText})`;
+            select.appendChild(opt);
+        });
+    }
+
+    function loadCompanyData() {
+        const select = document.getElementById('companySelect');
+        const ticker = select.value;
+        if (!ticker) return;
+
+        select.classList.add('has-value');
+
+        // Update case study cards visual active state
+        document.querySelectorAll('.case-card').forEach(card => {
+            if (card.dataset.ticker === ticker) {
+                card.classList.add('active');
+            } else {
+                card.classList.remove('active');
+            }
+        });
+
+        const comp = companiesData.find(c => c.ticker === ticker);
+        if (!comp) return;
+
+        // Populate Ratios
+        document.getElementById('ratio_x1').value = comp.ratios.x1.toFixed(4);
+        document.getElementById('ratio_x2').value = comp.ratios.x2.toFixed(4);
+        document.getElementById('ratio_x3').value = comp.ratios.x3.toFixed(4);
+        document.getElementById('ratio_x4').value = comp.ratios.x4.toFixed(4);
+        document.getElementById('ratio_x5').value = comp.ratios.x5.toFixed(4);
+        document.getElementById('ratio_x6').value = comp.ratios.x6.toFixed(4);
+
+        // Populate Statements
+        document.getElementById('stmt_ta').value = comp.statements.ta;
+        document.getElementById('stmt_tl').value = comp.statements.tl;
+        document.getElementById('stmt_ebit').value = comp.statements.ebit;
+        document.getElementById('stmt_ocf').value = comp.statements.ocf;
+        document.getElementById('stmt_eq').value = comp.statements.eq;
+        document.getElementById('stmt_ca').value = comp.statements.ca;
+        document.getElementById('stmt_cl').value = comp.statements.cl;
+        document.getElementById('stmt_re').value = comp.statements.re;
+
+        calculate();
+    }
+
+    function calculate() {
+        let x1 = 0, x2 = 0, x3 = 0, x4 = 0, x5 = 0, x6 = 0;
+        
+        if (activeTab === 'ratio') {
+            x1 = parseFloat(document.getElementById('ratio_x1').value) || 0;
+            x2 = parseFloat(document.getElementById('ratio_x2').value) || 0;
+            x3 = parseFloat(document.getElementById('ratio_x3').value) || 0;
+            x4 = parseFloat(document.getElementById('ratio_x4').value) || 0;
+            x5 = parseFloat(document.getElementById('ratio_x5').value) || 0;
+            x6 = parseFloat(document.getElementById('ratio_x6').value) || 0;
+        } else {
+            const ta = parseFloat(document.getElementById('stmt_ta').value) || 0;
+            const tl = parseFloat(document.getElementById('stmt_tl').value) || 0;
+            const ebit = parseFloat(document.getElementById('stmt_ebit').value) || 0;
+            const ocf = parseFloat(document.getElementById('stmt_ocf').value) || 0;
+            const eq = parseFloat(document.getElementById('stmt_eq').value) || 0;
+            const ca = parseFloat(document.getElementById('stmt_ca').value) || 0;
+            const cl = parseFloat(document.getElementById('stmt_cl').value) || 0;
+            const re = parseFloat(document.getElementById('stmt_re').value) || 0;
+            
+            if (ta !== 0) {
+                x1 = (ca - cl) / ta;
+                x2 = re / ta;
+                x3 = ebit / ta;
+                x6 = tl / ta;
+            }
+            if (tl !== 0) {
+                x4 = eq / tl;
+                x5 = ocf / tl;
+            }
+            
+            // Show computed ratios in real-time
+            document.getElementById('comp_x1').innerText = x1.toFixed(4);
+            document.getElementById('comp_x2').innerText = x2.toFixed(4);
+            document.getElementById('comp_x3').innerText = x3.toFixed(4);
+            document.getElementById('comp_x4').innerText = x4.toFixed(4);
+            document.getElementById('comp_x5').innerText = x5.toFixed(4);
+            document.getElementById('comp_x6').innerText = x6.toFixed(4);
+        }
+        
+        // -------------------------------------------------------------------
+        // 1. Altman EM Score Calculation
+        // -------------------------------------------------------------------
+        const altmanScore = 3.25 + (6.56 * x1) + (3.26 * x2) + (6.72 * x3) + (1.05 * x4);
+        const altmanScoreEl = document.getElementById('altmanScore');
+        altmanScoreEl.innerText = altmanScore.toFixed(4);
+        
+        const altmanCard = document.getElementById('altmanCard');
+        const altmanBadge = document.getElementById('altmanBadge');
+        const altmanBar = document.getElementById('altmanBar');
+        
+        // Visual Progress calculation for Altman
+        // Map score of [-10, 10] to progress [0%, 100%]
+        let altmanProgressPercent = ((altmanScore + 10) / 20) * 100;
+        altmanProgressPercent = Math.max(0, Math.min(100, altmanProgressPercent));
+        altmanBar.style.width = altmanProgressPercent + '%';
+        
+        if (altmanScore < 1.85) {
+            altmanBadge.innerText = 'Distressed (วิกฤต)';
+            altmanBadge.className = 'badge badge-distressed';
+            altmanCard.className = 'result-card status-distressed';
+            altmanBar.className = 'progress-bar-fill distressed';
+        } else {
+            altmanBadge.innerText = 'Safe (ปลอดภัย)';
+            altmanBadge.className = 'badge badge-safe';
+            altmanCard.className = 'result-card status-safe';
+            altmanBar.className = 'progress-bar-fill safe';
+        }
+        
+        // -------------------------------------------------------------------
+        // 2. New Logistic Model Calculation
+        // -------------------------------------------------------------------
+        const logZ = 0.905 + (1.254 * x1) + (0.649 * x2) + (9.548 * x3) + (0.008 * x4) + (2.232 * x5) - (1.752 * x6);
+        const logProb = 1.0 / (1.0 + Math.exp(-logZ));
+        
+        document.getElementById('logisticZ').innerText = logZ.toFixed(4);
+        
+        const logProbEl = document.getElementById('logisticProb');
+        logProbEl.innerText = (logProb * 100).toFixed(2) + '%';
+        
+        const logisticCard = document.getElementById('logisticCard');
+        const logisticBadge = document.getElementById('logisticBadge');
+        const logisticBar = document.getElementById('logisticBar');
+        
+        logisticBar.style.width = (logProb * 100) + '%';
+        
+        if (logProb < 0.50) {
+            logisticBadge.innerText = 'Distressed (วิกฤต)';
+            logisticBadge.className = 'badge badge-distressed';
+            logisticCard.className = 'result-card status-distressed';
+            logisticBar.className = 'progress-bar-fill distressed';
+        } else {
+            logisticBadge.innerText = 'Safe (ปลอดภัย)';
+            logisticBadge.className = 'badge badge-safe';
+            logisticCard.className = 'result-card status-safe';
+            logisticBar.className = 'progress-bar-fill safe';
+        }
+    }
+
+    function selectCaseStudy(ticker) {
+        const select = document.getElementById('companySelect');
+        select.value = ticker;
+        loadCompanyData();
+    }
+
+    // Run once on page load
+    window.onload = function() {
+        populateCompanyDropdown();
+        calculate();
+    };
+</script>
+
+</body>
+</html>
